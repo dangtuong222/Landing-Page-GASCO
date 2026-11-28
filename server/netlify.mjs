@@ -1,6 +1,7 @@
 import { createWorker } from './worker.mjs';
 
-export const config = { path: '/api/*', region: 'cmh' };
+// Free projects use Netlify's default Ohio region; explicit overrides require a paid plan.
+export const config = { path: '/api/*' };
 
 export function createNetlifyHandler(knowledge, options) {
   const worker = createWorker(knowledge, options);

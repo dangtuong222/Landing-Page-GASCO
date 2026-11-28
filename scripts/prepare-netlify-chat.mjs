@@ -30,4 +30,4 @@ await writeFile(path.join(host, 'netlify.toml'), `[build]
   node_bundler = "esbuild"
 `);
 await writeFile(path.join(host, 'public/index.html'), '<!doctype html><html lang="vi"><meta charset="utf-8"><title>GASCOLAE Chat API</title><p>Máy chủ trợ lý GASCOLAE.</p></html>');
-console.log(`Prepared private Netlify backend: ${data.services.length} services, ${data.documents.length} documents; region cmh (Ohio). No API key is included.`);
+console.log(`Prepared private Netlify backend: ${data.services.length} services, ${data.documents.length} documents; default region (verify X-Chat-Region after deployment). No API key is included.`);

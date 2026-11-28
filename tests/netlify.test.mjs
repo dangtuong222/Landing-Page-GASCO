@@ -7,8 +7,8 @@ const knowledge = Knowledge.load('.knowledge/index.json');
 const origin = 'https://dangtuong222.github.io';
 const api = 'https://gascolae.example.net/api/';
 
-test('Netlify uses one US region and keeps the existing API, CORS and private route protections', async () => {
-  assert.deepEqual(config, { path: '/api/*', region: 'cmh' });
+test('Netlify uses the free default region and reports its actual location without paid overrides', async () => {
+  assert.deepEqual(config, { path: '/api/*' });
   const handler = createNetlifyHandler(knowledge);
   const context = { ip: '192.0.2.1', server: { region: 'us-east-2' } };
   const response = await handler(new Request(api + 'health', { headers: { origin } }), context);
