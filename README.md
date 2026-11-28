@@ -99,3 +99,12 @@ Nếu bài kiểm thử đầy đủ gặp giới hạn Gemini, kết quả mộ
 Frontend phân biệt lỗi vùng, key, quyền, quota, mạng và timeout bằng mã lỗi an toàn; có nút thử lại và không đưa lượt thất bại vào lịch sử gửi Gemini. Các lượt giới thiệu dịch vụ không xác nhận AI đã kết nối. Kiểm tra health chỉ xác nhận máy chủ phản hồi; chỉ khi nhận `mode: gemini` mới báo Gemini đã kết nối.
 
 Backend công khai hiện trả `GEMINI_REGION` trong các lượt kiểm tra S0296/S0300/S0303. Cần quyền quản lý hosting để đối chiếu secret và điều chỉnh nơi chạy backend. Bản sửa frontend không khắc phục lỗi vùng và không thay đổi endpoint hay key. Kiểm thử local với Gemini có 8/15 phản hồi thành công, 7/15 trả `GEMINI_UNAVAILABLE`; chưa xác nhận kết nối AI ổn định.
+
+
+## Chuẩn bị backend Netlify
+
+`node scripts/prepare-netlify-chat.mjs` tạo `.netlify-host/` riêng tư để triển khai trực tiếp bằng Netlify CLI. Function dùng lại API Worker, dữ liệu được lọc như bundle Sites, CORS GitHub Pages và giới hạn theo IP do Netlify cung cấp qua context. Cấu hình function đặt vùng `cmh` (Ohio, Mỹ); header `X-Chat-Region` dùng để đối chiếu vùng chạy thực tế sau triển khai.
+
+Chỉ thư mục `.netlify-host/public/` được publish như nội dung tĩnh. Không upload runtime hoặc toàn bộ thư mục dự án bằng thao tác kéo thả site tĩnh. `.netlify-host/` bị loại khỏi Git; không có API key trong gói. Cấu hình `GEMINI_API_KEY` là secret trên Netlify và `GEMINI_MODEL=gemini-3.5-flash-lite` trước khi triển khai. Cần tài khoản Netlify để đăng nhập CLI, tạo project và triển khai functions.
+
+Chưa triển khai Netlify và chưa đổi endpoint của 15 trang. Sau khi có tài khoản, kiểm tra actual region, câu hỏi chuyên môn của đủ 15 dịch vụ và hội thoại nhiều lượt từ GitHub Pages trước khi đổi endpoint. Gói Free có hạn mức và có thể dừng dịch vụ khi hết hạn mức; quota Gemini vẫn áp dụng riêng.
