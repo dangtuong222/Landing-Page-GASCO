@@ -92,3 +92,10 @@ Không upload toàn bộ thư mục này như site tĩnh vì `.env`, `.knowledge
 Tài liệu tích hợp: [GenerateContent API](https://ai.google.dev/api/generate-content), [quản lý API key Gemini](https://ai.google.dev/gemini-api/docs/api-key).
 
 Nếu bài kiểm thử đầy đủ gặp giới hạn Gemini, kết quả một phần được lưu và chương trình dừng gửi thêm. Sau khi quota khả dụng, dùng `node --env-file=.env scripts/evaluate.mjs --live --all --resume` để chạy tiếp chỉ các câu chưa có phản hồi thành công.
+
+
+## Kiểm tra kết nối ngày 28/11/2026
+
+Frontend phân biệt lỗi vùng, key, quyền, quota, mạng và timeout bằng mã lỗi an toàn; có nút thử lại và không đưa lượt thất bại vào lịch sử gửi Gemini. Các lượt giới thiệu dịch vụ không xác nhận AI đã kết nối. Kiểm tra health chỉ xác nhận máy chủ phản hồi; chỉ khi nhận `mode: gemini` mới báo Gemini đã kết nối.
+
+Backend công khai hiện trả `GEMINI_REGION` trong các lượt kiểm tra S0296/S0300/S0303. Cần quyền quản lý hosting để đối chiếu secret và điều chỉnh nơi chạy backend. Bản sửa frontend không khắc phục lỗi vùng và không thay đổi endpoint hay key. Kiểm thử local với Gemini có 8/15 phản hồi thành công, 7/15 trả `GEMINI_UNAVAILABLE`; chưa xác nhận kết nối AI ổn định.

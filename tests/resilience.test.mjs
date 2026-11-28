@@ -3,9 +3,25 @@ import assert from 'node:assert/strict';
 import { Knowledge } from '../server/knowledge.mjs';
 import { answerChat } from '../server/chat.mjs';
 import { ChatError } from '../server/gemini.mjs';
+import { connectionStatus, documentReply } from '../assets/document-chat.mjs';
 
 const knowledge = Knowledge.load('.knowledge/index.json');
 const unavailable = async () => { throw new ChatError(502, 'GEMINI_REGION', 'Vùng máy chủ chưa được hỗ trợ.'); };
+
+test('connection failures explain region, key, quota and network errors without relaying upstream text', () => {
+  for (const [code, pattern] of [['GEMINI_REGION', /vùng máy chủ/i], ['GEMINI_AUTH', /khóa API/i],
+    ['GEMINI_PERMISSION', /quyền/i], ['GEMINI_QUOTA', /hạn mức/i], ['GEMINI_TIMEOUT', /thời gian chờ/i],
+    ['NETWORK_ERROR', /kết nối mạng/i], ['MISSING_KEY', /chưa cấu hình/i]]) {
+    const result = documentReply(knowledge.data.publicReference, 'S0300', 'Nhận sản phẩm bàn giao nào?', [], code);
+    assert.match(result.answer, pattern, code);
+    assert.equal(result.providerIssue, code);
+    assert.equal(result.mode, 'unavailable');
+    assert.equal(result.grounded, false);
+    assert.deepEqual(result.sources, []);
+    assert.match(connectionStatus(code).message, pattern);
+  }
+  assert.doesNotMatch(connectionStatus('secret-upstream-payload').message, /secret-upstream-payload/);
+});
 
 test('identity and help questions introduce the correct service rather than matching an unrelated FAQ', async () => {
   for (const service of knowledge.data.services) {

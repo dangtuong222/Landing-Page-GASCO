@@ -11,8 +11,8 @@
   const api = new URL(configuredApi || '../api/', scriptUrl);
   // Public page excerpts keep the widget usable on static GitHub Pages.
   const documents = Promise.all([
-    import(new URL('document-chat.mjs?v=20261008-chat-7', scriptUrl)),
-    fetch(new URL('service-faq.json?v=20261008-chat-7', scriptUrl)).then(response => {
+    import(new URL('document-chat.mjs?v=20261128-chat-8', scriptUrl)),
+    fetch(new URL('service-faq.json?v=20261128-chat-8', scriptUrl)).then(response => {
       if (!response.ok) throw new Error('Chưa tải được nội dung dịch vụ.');
       return response.json();
     }),
@@ -113,24 +113,33 @@
           const response = await fetch(new URL('chat', api), { method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ serviceId, message: text, history: history.slice(-12) }), signal: AbortSignal.timeout(50000) });
           data = await response.json();
-          if (!response.ok) throw new Error(data.error || 'Máy chủ chưa sẵn sàng.');
-        } catch {
-          data = lookup.documentReply(reference, serviceId, text, history.slice(-12));
+          if (!response.ok) {
+            data = lookup.documentReply(reference, serviceId, text, history.slice(-12), data.code || 'GEMINI_UNAVAILABLE');
+          }
+        } catch (error) {
+          data = lookup.documentReply(reference, serviceId, text, history.slice(-12),
+            error.name === 'TimeoutError' ? 'GEMINI_TIMEOUT' : 'NETWORK_ERROR');
         }
       }
       if (typeof data.answer !== 'string') throw new Error('Phản hồi chưa hợp lệ.');
       pending.remove();
-      data.answer = lookup.customerText(data.answer);
-      append('model', data.answer);
-      history.push({ role: 'user', text }, { role: 'model', text: data.answer.slice(0, 8000) });
+      const failed = data.mode === 'unavailable' || data.mode === 'document_lookup';
+      // The public backend may still use older, generic outage wording.
+      data.answer = failed ? lookup.documentReply(reference, serviceId, text, history.slice(-12), data.providerIssue).answer
+        : lookup.customerText(data.answer);
+      const node = append(failed ? 'error' : 'model', data.answer);
+      if (!failed) history.push({ role: 'user', text }, { role: 'model', text: data.answer.slice(0, 8000) });
       answered = true;
-      if (data.mode === 'unavailable' || data.mode === 'document_lookup') {
-        $('.status').textContent = `Kết nối AI gián đoạn · Hỗ trợ cơ bản`;
-        $('.note').textContent = 'Gemini hiện chưa kết nối. Phần giới thiệu dịch vụ vẫn hoạt động; câu hỏi chuyên môn cần AI kết nối trở lại.';
+      if (failed) {
+        const issue = lookup.connectionStatus(data.providerIssue);
+        $('.status').textContent = issue.status;
+        $('.note').textContent = 'Phần giới thiệu dịch vụ vẫn hoạt động. Câu hỏi này chưa được AI trả lời.';
+        const button = document.createElement('button'); button.className = 'retry'; button.textContent = 'Thử lại câu hỏi';
+        button.addEventListener('click', () => { node.remove(); send(text, true); }); node.append(button);
       } else if (data.mode === 'gemini') {
         $('.status').textContent = 'Gemini đã kết nối';
         $('.note').textContent = 'Nội dung hội thoại được gửi tới Gemini để trả lời.';
-      } else $('.status').textContent = `Trợ lý ${serviceId} · Sẵn sàng nhận câu hỏi`;
+      } else $('.status').textContent = `Trợ lý ${serviceId} · Giới thiệu dịch vụ`;
     } catch (error) {
       pending.remove();
       const node = append('error', error instanceof TypeError || error.name === 'TimeoutError' || error instanceof SyntaxError
@@ -157,9 +166,9 @@
   welcome();
   fetch(new URL('health', api), { signal: AbortSignal.timeout(8000) }).then(async response => {
     if (!response.ok) throw new Error();
-    if (!answered) $('.status').textContent = `Trợ lý ${serviceId}`;
+    if (!answered) $('.status').textContent = 'Máy chủ chat đã kết nối · AI chưa được kiểm tra';
   }).catch(() => {
-    if (!answered) $('.status').textContent = `Trợ lý ${serviceId}`;
+    if (!answered) $('.status').textContent = 'Chưa kết nối được máy chủ chat';
   });
 
   // Connect existing page entry points to one real conversation. Capture prevents the old mock handlers from replying.

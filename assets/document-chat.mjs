@@ -52,10 +52,27 @@ export function guidanceReply(serviceId, message, services = []) {
   return null;
 }
 
+export function connectionStatus(code) {
+  const messages = {
+    GEMINI_REGION: ['Gemini bị giới hạn vùng máy chủ', 'Gemini đang từ chối vùng máy chủ của trợ lý. Cần điều chỉnh nơi chạy máy chủ; đổi cách hỏi sẽ không khắc phục được lỗi này.'],
+    GEMINI_AUTH: ['Khóa Gemini chưa được chấp nhận', 'Khóa API của máy chủ chưa được Gemini chấp nhận. Quản trị viên cần kiểm tra khóa API.'],
+    GEMINI_PERMISSION: ['Gemini từ chối quyền truy cập', 'Cấu hình Gemini trên máy chủ chưa có quyền truy cập phù hợp. Quản trị viên cần kiểm tra quyền của khóa API.'],
+    MISSING_KEY: ['Chưa cấu hình Gemini', 'Máy chủ chưa cấu hình khóa API Gemini.'],
+    GEMINI_QUOTA: ['Gemini đã chạm hạn mức', 'Gemini đã chạm hạn mức sử dụng. Bạn vui lòng thử lại sau; quản trị viên cần kiểm tra quota nếu lỗi kéo dài.'],
+    RATE_LIMIT: ['Bạn gửi câu hỏi quá nhanh', 'Bạn gửi nhiều câu hỏi trong thời gian ngắn. Vui lòng đợi một phút rồi thử lại.'],
+    SERVER_BUSY: ['Trợ lý đang bận', 'Trợ lý đang xử lý nhiều yêu cầu. Bạn vui lòng thử lại sau.'],
+    GEMINI_TIMEOUT: ['Gemini phản hồi quá chậm', 'Kết nối Gemini vượt quá thời gian chờ. Bạn có thể thử lại câu hỏi.'],
+    NETWORK_ERROR: ['Không kết nối được máy chủ chat', 'Chưa kết nối được máy chủ chat. Bạn hãy kiểm tra kết nối mạng và thử lại.'],
+    GEMINI_MODEL: ['Model Gemini chưa khả dụng', 'Model Gemini được cấu hình chưa khả dụng. Quản trị viên cần kiểm tra cấu hình model.'],
+  };
+  const [status, message] = messages[code] || ['AI tạm thời chưa sẵn sàng', 'AI hiện chưa trả lời được câu hỏi này. Bạn vui lòng thử lại sau.'];
+  return { status, message };
+}
+
 export function documentReply(data, serviceId, message, history = [], providerIssue = 'GEMINI_UNAVAILABLE') {
   const guidance = guidanceReply(serviceId, message, data.services);
   if (guidance) return guidance;
   // An outage is not a reason to substitute keyword matches for a conversation.
   return { serviceId, mode: 'unavailable', providerIssue, grounded: false, sources: [],
-    answer: `Tôi hỗ trợ ${serviceSubjects[serviceId] || serviceId}, nhưng hiện chưa kết nối được AI để trao đổi chi tiết về câu hỏi này. Bạn vui lòng thử lại sau. Tôi vẫn có thể giới thiệu dịch vụ nếu bạn muốn.` };
+    answer: `Hiện chưa kết nối được AI để trả lời câu hỏi này. ${connectionStatus(providerIssue).message}` };
 }
