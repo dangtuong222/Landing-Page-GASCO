@@ -69,7 +69,7 @@ npm run eval:live
 
 Frontend giữ trên GitHub Pages. Thẻ script của mỗi trang có `data-api-base` trỏ tới backend HTTPS riêng; khi chạy localhost, chatbot tự dùng Node API cùng origin. GitHub Pages chỉ phục vụ nội dung tĩnh, vì vậy không thể dùng `/api/chat` trên tên miền GitHub Pages.
 
-API hiện tại: `https://gascolae-service-chat.almondlark.chatgpt.site/api/`. Chỉ endpoint HTTPS được đưa vào mã frontend, không có API key hoặc tài liệu nguyên bản.
+API hiện tại: `https://gascolae-chat-dangtuong222.netlify.app/api/`. Backend Netlify Functions chạy ở Ohio (`us-east-2`, xác minh bằng header `X-Chat-Region`). Chỉ endpoint HTTPS được đưa vào mã frontend, không có API key hoặc tài liệu nguyên bản.
 
 **Bản sửa hội thoại ngày 08/10/2026:** Gemini dùng tài liệu của đúng dịch vụ làm kiến thức nền, trả lời trực tiếp và dùng lịch sử để hiểu câu hỏi tiếp nối. Không hiện trích dẫn, tên file hay danh sách nguồn trong chat. Kết quả JSON tách `answer` với `sourceIds`; backend giữ metadata nguồn để kiểm tra phạm vi, giao diện chỉ hiển thị lời trả lời. Hướng dẫn trình bày này ưu tiên hơn hướng dẫn trích dẫn cũ trong workbook cấu hình.
 
@@ -107,4 +107,7 @@ Backend công khai hiện trả `GEMINI_REGION` trong các lượt kiểm tra S0
 
 Chỉ thư mục `.netlify-host/public/` được publish như nội dung tĩnh. Không upload runtime hoặc toàn bộ thư mục dự án bằng thao tác kéo thả site tĩnh. `.netlify-host/` bị loại khỏi Git; không có API key trong gói. Cấu hình `GEMINI_API_KEY` là secret trên Netlify và `GEMINI_MODEL=gemini-3.5-flash-lite` trước khi triển khai. Cần tài khoản Netlify để đăng nhập CLI, tạo project và triển khai functions.
 
-Backend Netlify đã triển khai tại https://gascolae-chat-dangtuong222.netlify.app (project a4ad2701-bf9a-4930-bf7d-63f14602f559). Dự án hiện ở chế độ Private và trả HTTP 401 cho khách; cần mở Project visibility cho production trước khi kiểm tra Gemini từ GitHub Pages. Chưa đổi endpoint của 15 trang. Sau khi có tài khoản, kiểm tra actual region, câu hỏi chuyên môn của đủ 15 dịch vụ và hội thoại nhiều lượt từ GitHub Pages trước khi đổi endpoint. Gói Free có hạn mức và có thể dừng dịch vụ khi hết hạn mức; quota Gemini vẫn áp dụng riêng.
+Backend Netlify đã triển khai tại https://gascolae-chat-dangtuong222.netlify.app (project a4ad2701-bf9a-4930-bf7d-63f14602f559). Production đã được chủ tài khoản bật Public. Kiểm tra API công khai ngày 28/11/2026 đạt 15/15 phản hồi Gemini, câu hỏi nối tiếp, CORS, chuyển dịch vụ, báo giá và chặn file riêng tư. 15 landing page đã được cấu hình dùng backend Netlify. Sau khi có tài khoản, kiểm tra actual region, câu hỏi chuyên môn của đủ 15 dịch vụ và hội thoại nhiều lượt từ GitHub Pages trước khi đổi endpoint. Gói Free có hạn mức và có thể dừng dịch vụ khi hết hạn mức; quota Gemini vẫn áp dụng riêng.
+
+
+Gemini tự thử lại tối đa hai lần khi Google trả HTTP 500/502/503/504, dùng chung deadline 45 giây cho các lần gọi. Không tự thử lại lỗi vùng, xác thực hoặc quota. `node scripts/check-hosted-chat.mjs https://gascolae-chat-dangtuong222.netlify.app/api/` kiểm tra trực tiếp backend công khai, yêu cầu phản hồi thực sự là Gemini và lưu kết quả ở `test-results/hosted-smoke.json` (không đưa vào Git). Kiểm thử này kiểm tra phản hồi và phạm vi nguồn, không chứng nhận độ đúng chuyên môn của mọi câu trả lời.

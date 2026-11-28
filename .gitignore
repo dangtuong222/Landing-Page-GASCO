@@ -8,3 +8,6 @@ __pycache__/
 test-results/
 .chat-host/
 .netlify-host/
+
+# Local Netlify folder
+.netlify
